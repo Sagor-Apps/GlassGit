@@ -1,0 +1,6 @@
+{
+  "name": "GlassGit",
+  "description": "Native Android GitHub client with a Liquid Glass Compose UI for repositories, code editing, issues, pull requests, and GitHub Actions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

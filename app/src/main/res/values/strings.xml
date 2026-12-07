@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">GlassGit</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_repos">Repos</string>
+    <string name="nav_actions">Actions</string>
+    <string name="nav_notifications">Inbox</string>
+    <string name="nav_profile">Profile</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_star">Star repository</string>
+    <string name="cd_fork">Fork repository</string>
+    <string name="cd_watch">Watch repository</string>
+    <string name="cd_app_logo">GlassGit logo</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_unauthorized">Session expired or invalid token. Please sign in again.</string>
+    <string name="error_rate_limit">GitHub API rate limit reached.</string>
+    <string name="error_network">Network unavailable. Showing cached data if available.</string>
+</resources>
