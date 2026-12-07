@@ -3,12 +3,6 @@ package com.example.domain.model
 import com.example.ui.theme.AccentPreset
 import com.example.ui.theme.ThemeMode
 
-sealed interface Resource<out T> {
-  data object Loading : Resource<Nothing>
-  data class Success<T>(val data: T, val fromCache: Boolean = false) : Resource<T>
-  data class Error(val error: AppError, val cachedData: Any? = null) : Resource<Nothing>
-}
-
 sealed interface AppError {
   val message: String
 

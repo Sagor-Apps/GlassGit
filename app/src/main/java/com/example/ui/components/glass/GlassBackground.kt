@@ -1,5 +1,6 @@
 package com.example.ui.components.glass
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -30,6 +31,11 @@ fun GlassBackground(
   val tokens = LocalGlassTokens.current
   val reduceTransparency = tokens.reduceTransparency
 
+  val bgBase by animateColorAsState(tokens.backgroundBase, tween(500), label = "glass_bg_base")
+  val blobAColor by animateColorAsState(tokens.accent.blobA, tween(600), label = "glass_blob_a")
+  val blobBColor by animateColorAsState(tokens.accent.blobB, tween(600), label = "glass_blob_b")
+  val blobCColor by animateColorAsState(tokens.accent.blobC, tween(600), label = "glass_blob_c")
+
   val phase =
     if (reduceTransparency) {
       0f
@@ -49,7 +55,7 @@ fun GlassBackground(
       animated
     }
 
-  Box(modifier = modifier.fillMaxSize().background(tokens.backgroundBase)) {
+  Box(modifier = modifier.fillMaxSize().background(bgBase)) {
     Canvas(modifier = Modifier.fillMaxSize()) {
       val w = size.width
       val h = size.height
@@ -86,7 +92,7 @@ fun GlassBackground(
       drawCircle(
         brush =
           Brush.radialGradient(
-            colors = listOf(tokens.accent.blobA.copy(alpha = alphaScale), Color.Transparent),
+            colors = listOf(blobAColor.copy(alpha = alphaScale), Color.Transparent),
             center = centerA,
             radius = radiusA,
           ),
@@ -97,7 +103,7 @@ fun GlassBackground(
       drawCircle(
         brush =
           Brush.radialGradient(
-            colors = listOf(tokens.accent.blobB.copy(alpha = alphaScale * 0.9f), Color.Transparent),
+            colors = listOf(blobBColor.copy(alpha = alphaScale * 0.9f), Color.Transparent),
             center = centerB,
             radius = radiusB,
           ),
@@ -108,7 +114,7 @@ fun GlassBackground(
       drawCircle(
         brush =
           Brush.radialGradient(
-            colors = listOf(tokens.accent.blobC.copy(alpha = alphaScale * 0.85f), Color.Transparent),
+            colors = listOf(blobCColor.copy(alpha = alphaScale * 0.85f), Color.Transparent),
             center = centerC,
             radius = radiusC,
           ),

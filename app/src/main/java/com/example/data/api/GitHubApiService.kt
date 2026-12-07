@@ -57,6 +57,7 @@ interface GitHubApiService {
   @GET("user")
   suspend fun getAuthenticatedUser(
     @Header("Authorization") authOverride: String? = null,
+    @Header("X-Skip-Auth-Redirect") skipAuthRedirect: String? = null,
   ): UserDto
 
   @GET("users/{username}")

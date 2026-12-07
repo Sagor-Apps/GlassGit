@@ -31,17 +31,33 @@ class AccountTokenStore @Inject constructor(
   private val json = Json { ignoreUnknownKeys = true }
 
   private val prefs: SharedPreferences by lazy {
-    val masterKey =
-      MasterKey.Builder(context)
-        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-        .build()
-    EncryptedSharedPreferences.create(
-      context,
-      "glassgit_secure_tokens",
-      masterKey,
-      EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-      EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-    )
+    createEncryptedPrefs(context)
+  }
+
+  private fun createEncryptedPrefs(context: Context): SharedPreferences {
+    fun buildEncrypted(): SharedPreferences {
+      val masterKey =
+        MasterKey.Builder(context)
+          .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+          .build()
+      return EncryptedSharedPreferences.create(
+        context,
+        PREFS_NAME,
+        masterKey,
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+      )
+    }
+
+    return try {
+      buildEncrypted()
+    } catch (_: Exception) {
+      // Recover cleanly if Android Keystore key was invalidated (e.g. backup restore or OS key reset)
+      runCatching { context.deleteSharedPreferences(PREFS_NAME) }
+      runCatching { buildEncrypted() }.getOrElse {
+        context.getSharedPreferences("${PREFS_NAME}_fallback", Context.MODE_PRIVATE)
+      }
+    }
   }
 
   private val _accountsFlow = MutableStateFlow<List<StoredAccount>>(emptyList())
@@ -129,6 +145,7 @@ class AccountTokenStore @Inject constructor(
   }
 
   companion object {
+    private const val PREFS_NAME = "glassgit_secure_tokens"
     private const val KEY_ACCOUNTS_JSON = "accounts_json"
     private const val KEY_ACTIVE_ID = "active_account_id"
   }

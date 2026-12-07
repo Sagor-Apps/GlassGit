@@ -1,5 +1,6 @@
 package com.example.ui.components.glass
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -67,6 +68,13 @@ fun GlassCard(
     tintOverride = tintOverride,
     shadowElevation = shadowElevation,
   ) {
-    Column(modifier = Modifier.padding(contentPadding), content = content)
+    Column(
+      modifier =
+        Modifier.animateContentSize(
+            animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+          )
+          .padding(contentPadding),
+      content = content,
+    )
   }
 }

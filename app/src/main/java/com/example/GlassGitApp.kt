@@ -4,14 +4,35 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class GlassGitApp : Application() {
+class GlassGitApp : Application(), ImageLoaderFactory {
   override fun onCreate() {
     super.onCreate()
     createNotificationChannels()
   }
+
+  override fun newImageLoader(): ImageLoader =
+    ImageLoader.Builder(this)
+      .memoryCache {
+        MemoryCache.Builder(this)
+          .maxSizePercent(0.15)
+          .build()
+      }
+      .diskCache {
+        DiskCache.Builder()
+          .directory(cacheDir.resolve("coil_image_cache"))
+          .maxSizeBytes(20L * 1024L * 1024L)
+          .build()
+      }
+      .crossfade(true)
+      .respectCacheHeaders(true)
+      .build()
 
   private fun createNotificationChannels() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

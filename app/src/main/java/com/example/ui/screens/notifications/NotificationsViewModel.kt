@@ -12,7 +12,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -40,8 +42,10 @@ class NotificationsViewModel @Inject constructor(
   @OptIn(ExperimentalCoroutinesApi::class)
   val pagedNotifications: Flow<PagingData<GitHubNotification>> =
     _uiState
-      .flatMapLatest { state ->
-        repository.pagedNotifications(state.filter.all, state.filter.participating)
+      .map { it.filter to it.refreshTick }
+      .distinctUntilChanged()
+      .flatMapLatest { (filter, _) ->
+        repository.pagedNotifications(filter.all, filter.participating)
       }
       .cachedIn(viewModelScope)
 

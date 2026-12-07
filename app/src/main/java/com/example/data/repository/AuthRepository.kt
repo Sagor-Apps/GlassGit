@@ -39,7 +39,11 @@ class AuthRepository @Inject constructor(
       return AuthResult.Failure(AppError.Validation("Please paste a valid GitHub Personal Access Token."))
     }
     return try {
-      val userDto = api.getAuthenticatedUser(authOverride = "Bearer $cleanToken")
+      val userDto =
+        api.getAuthenticatedUser(
+          authOverride = "Bearer $cleanToken",
+          skipAuthRedirect = "true",
+        )
       val user = userDto.toDomain()
       tokenStore.saveAccount(
         account =

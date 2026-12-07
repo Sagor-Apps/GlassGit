@@ -17,8 +17,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -69,9 +71,38 @@ class IssuesViewModel @Inject constructor(
   private val _pullDetail = MutableStateFlow(PullDetailUiState())
   val pullDetail: StateFlow<PullDetailUiState> = _pullDetail.asStateFlow()
 
+  private data class IssuesQueryKey(
+    val owner: String,
+    val repo: String,
+    val stateFilter: String,
+    val selectedLabel: String?,
+    val authorFilter: String,
+    val assigneeFilter: String,
+    val refreshTick: Int,
+  )
+
+  private data class PullsQueryKey(
+    val owner: String,
+    val repo: String,
+    val stateFilter: String,
+    val refreshTick: Int,
+  )
+
   @OptIn(ExperimentalCoroutinesApi::class)
   val pagedIssues: Flow<PagingData<GitHubIssue>> =
     _filter
+      .map { f ->
+        IssuesQueryKey(
+          owner = f.owner,
+          repo = f.repo,
+          stateFilter = f.stateFilter,
+          selectedLabel = f.selectedLabel,
+          authorFilter = f.authorFilter,
+          assigneeFilter = f.assigneeFilter,
+          refreshTick = f.refreshTick,
+        )
+      }
+      .distinctUntilChanged()
       .flatMapLatest { f ->
         if (f.owner.isBlank() || f.repo.isBlank()) flowOf(PagingData.empty())
         else {
@@ -90,6 +121,8 @@ class IssuesViewModel @Inject constructor(
   @OptIn(ExperimentalCoroutinesApi::class)
   val pagedPulls: Flow<PagingData<GitHubPullRequest>> =
     _filter
+      .map { f -> PullsQueryKey(f.owner, f.repo, f.stateFilter, f.refreshTick) }
+      .distinctUntilChanged()
       .flatMapLatest { f ->
         if (f.owner.isBlank() || f.repo.isBlank()) flowOf(PagingData.empty())
         else repository.pagedPullRequests(f.owner, f.repo, f.stateFilter)

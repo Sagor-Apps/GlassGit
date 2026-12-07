@@ -1,5 +1,6 @@
 package com.example.ui.screens.code
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +89,21 @@ fun FileViewerScreen(
 
   var showCommitDialog by remember { mutableStateOf(false) }
   var showDeleteDialog by remember { mutableStateOf(false) }
+  var showDiscardDialog by remember { mutableStateOf(false) }
+
+  val handleBackOrExitEdit: () -> Unit = {
+    if (state.isEditing) {
+      if (state.editedText != state.originalText) {
+        showDiscardDialog = true
+      } else {
+        viewModel.setEditing(false)
+      }
+    } else {
+      onBack()
+    }
+  }
+
+  BackHandler(enabled = state.isEditing, onBack = handleBackOrExitEdit)
 
   LaunchedEffect(owner, repo, branch, path) {
     viewModel.loadFile(owner, repo, branch, path, startInEdit)
@@ -106,7 +122,7 @@ fun FileViewerScreen(
     GlassTopBar(
       title = fileName,
       subtitle = "$branch • $path",
-      onBackClick = onBack,
+      onBackClick = handleBackOrExitEdit,
       actions = {
         if (!isImage && !state.isLoading && state.errorMessage == null) {
           if (state.isEditing) {
@@ -330,6 +346,20 @@ fun FileViewerScreen(
         viewModel.deleteCurrentFile("Delete $fileName")
       },
       onDismiss = { showDeleteDialog = false },
+    )
+  }
+
+  if (showDiscardDialog) {
+    GlassConfirmDialog(
+      title = "Discard unsaved edits?",
+      message = "You have uncommitted changes in $fileName.",
+      confirmLabel = "Discard",
+      destructive = true,
+      onConfirm = {
+        showDiscardDialog = false
+        viewModel.setEditing(false)
+      },
+      onDismiss = { showDiscardDialog = false },
     )
   }
 }

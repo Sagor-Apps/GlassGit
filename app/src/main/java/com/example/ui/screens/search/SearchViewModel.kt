@@ -17,8 +17,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -57,18 +59,22 @@ class SearchViewModel @Inject constructor(
   @OptIn(ExperimentalCoroutinesApi::class)
   val pagedRepos: Flow<PagingData<GitHubRepo>> =
     _uiState
-      .flatMapLatest { s ->
-        if (s.submittedQuery.isBlank()) flowOf(PagingData.empty())
-        else repository.pagedSearchRepos(s.submittedQuery)
+      .map { it.submittedQuery }
+      .distinctUntilChanged()
+      .flatMapLatest { query ->
+        if (query.isBlank()) flowOf(PagingData.empty())
+        else repository.pagedSearchRepos(query)
       }
       .cachedIn(viewModelScope)
 
   @OptIn(ExperimentalCoroutinesApi::class)
   val pagedUsers: Flow<PagingData<GitHubUser>> =
     _uiState
-      .flatMapLatest { s ->
-        if (s.submittedQuery.isBlank()) flowOf(PagingData.empty())
-        else repository.pagedSearchUsers(s.submittedQuery)
+      .map { it.submittedQuery }
+      .distinctUntilChanged()
+      .flatMapLatest { query ->
+        if (query.isBlank()) flowOf(PagingData.empty())
+        else repository.pagedSearchUsers(query)
       }
       .cachedIn(viewModelScope)
 

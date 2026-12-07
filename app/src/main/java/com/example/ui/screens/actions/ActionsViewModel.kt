@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
@@ -67,14 +69,32 @@ class ActionsViewModel @Inject constructor(
   private val _runDetailState = MutableStateFlow(RunDetailUiState())
   val runDetailState: StateFlow<RunDetailUiState> = _runDetailState.asStateFlow()
 
+  private data class ActionsQueryKey(
+    val owner: String,
+    val repo: String,
+    val workflowId: Long?,
+    val statusFilter: String?,
+    val refreshTick: Int,
+  )
+
   @OptIn(ExperimentalCoroutinesApi::class)
   val pagedRuns: Flow<PagingData<WorkflowRun>> =
     _uiState
-      .flatMapLatest { s ->
-        if (s.selectedOwner.isBlank() || s.selectedRepo.isBlank()) {
+      .map { s ->
+        ActionsQueryKey(
+          owner = s.selectedOwner,
+          repo = s.selectedRepo,
+          workflowId = s.selectedWorkflowId,
+          statusFilter = s.statusFilter,
+          refreshTick = s.refreshTick,
+        )
+      }
+      .distinctUntilChanged()
+      .flatMapLatest { q ->
+        if (q.owner.isBlank() || q.repo.isBlank()) {
           flowOf(PagingData.empty())
         } else {
-          repository.pagedWorkflowRuns(s.selectedOwner, s.selectedRepo, s.selectedWorkflowId, s.statusFilter)
+          repository.pagedWorkflowRuns(q.owner, q.repo, q.workflowId, q.statusFilter)
         }
       }
       .cachedIn(viewModelScope)

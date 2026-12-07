@@ -115,7 +115,7 @@ fun LoginScreen(
       ) {
         Box(modifier = Modifier.fillMaxWidth().height(176.dp)) {
           Image(
-            painter = painterResource(id = R.drawable.img_glass_git_hero_1796631851045),
+            painter = painterResource(id = R.drawable.img_glass_git_hero),
             contentDescription = "GlassGit liquid glass hero illustration",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
@@ -134,7 +134,7 @@ fun LoginScreen(
               horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
               Image(
-                painter = painterResource(id = R.drawable.ic_glassgit_symbol_1796631850839),
+                painter = painterResource(id = R.drawable.ic_glassgit_symbol),
                 contentDescription = "GlassGit symbol",
                 modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)),
               )

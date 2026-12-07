@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -31,8 +32,9 @@ enum class RepoVisibilityFilter(val label: String) {
 
 enum class RepoSortOption(val apiValue: String, val label: String) {
   UPDATED("updated", "Updated"),
+  PUSHED("pushed", "Pushed"),
   NAME("full_name", "Name"),
-  STARS("stars_client", "Stars"),
+  CREATED("created", "Created"),
 }
 
 data class ReposFilterState(
@@ -77,10 +79,10 @@ class ReposViewModel @Inject constructor(
   val pagedRepos: Flow<PagingData<GitHubRepo>> =
     _filterState
       .map { Triple(it.tab, it.selectedOrg, it.sortOption) to it.refreshTick }
+      .distinctUntilChanged()
       .flatMapLatest { (params, _) ->
         val (tab, org, sort) = params
-        val apiSort = if (sort == RepoSortOption.STARS) "updated" else sort.apiValue
-        repository.pagedRepos(tab, org, apiSort)
+        repository.pagedRepos(tab, org, sort.apiValue)
       }
       .cachedIn(viewModelScope)
       .combine(_filterState) { pagingData, filter ->

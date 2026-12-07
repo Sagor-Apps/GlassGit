@@ -1,10 +1,13 @@
 package com.example.ui.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -188,13 +191,54 @@ fun GlassGitRoot(
       }
 
       Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+        val topLevelRoutes = setOf(
+          AppRoute.Home::class.qualifiedName,
+          AppRoute.Repos::class.qualifiedName,
+          AppRoute.Notifications::class.qualifiedName,
+          AppRoute.Profile::class.qualifiedName,
+        )
         NavHost(
           navController = navController,
           startDestination = startDest,
-          enterTransition = { fadeIn(tween(220)) + scaleIn(initialScale = 0.97f, animationSpec = tween(220)) },
-          exitTransition = { fadeOut(tween(180)) + scaleOut(targetScale = 1.02f, animationSpec = tween(180)) },
-          popEnterTransition = { fadeIn(tween(220)) + scaleIn(initialScale = 1.02f, animationSpec = tween(220)) },
-          popExitTransition = { fadeOut(tween(180)) + scaleOut(targetScale = 0.97f, animationSpec = tween(180)) },
+          enterTransition = {
+            val isTopTab =
+              targetState.destination.route in topLevelRoutes &&
+                initialState.destination.route in topLevelRoutes
+            if (isTopTab) {
+              fadeIn(tween(190, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.985f, animationSpec = tween(190))
+            } else {
+              slideInHorizontally(
+                animationSpec = tween(250, easing = FastOutSlowInEasing),
+                initialOffsetX = { it / 4 },
+              ) + fadeIn(tween(220))
+            }
+          },
+          exitTransition = {
+            val isTopTab =
+              targetState.destination.route in topLevelRoutes &&
+                initialState.destination.route in topLevelRoutes
+            if (isTopTab) {
+              fadeOut(tween(150)) + scaleOut(targetScale = 1.015f, animationSpec = tween(150))
+            } else {
+              slideOutHorizontally(
+                animationSpec = tween(220, easing = FastOutSlowInEasing),
+                targetOffsetX = { -it / 6 },
+              ) + fadeOut(tween(180))
+            }
+          },
+          popEnterTransition = {
+            slideInHorizontally(
+              animationSpec = tween(240, easing = FastOutSlowInEasing),
+              initialOffsetX = { -it / 6 },
+            ) + fadeIn(tween(210))
+          },
+          popExitTransition = {
+            slideOutHorizontally(
+              animationSpec = tween(220, easing = FastOutSlowInEasing),
+              targetOffsetX = { it / 4 },
+            ) + fadeOut(tween(180))
+          },
         ) {
           composable<AppRoute.Login> {
             val canGoBack = navController.previousBackStackEntry != null

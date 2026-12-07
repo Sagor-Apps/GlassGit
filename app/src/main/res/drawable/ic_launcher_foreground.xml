@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_glassgit_symbol_1796631850839"
+        android:drawable="@drawable/ic_glassgit_symbol"
         android:gravity="center" />
 </layer-list>

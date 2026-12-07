@@ -144,7 +144,7 @@ fun ReposScreen(
               onClick = { viewModel.setVisibilityFilter(vis) },
             )
           }
-          items(RepoSortOption.entries.filter { it != RepoSortOption.STARS }) { sort ->
+          items(RepoSortOption.entries) { sort ->
             GlassChip(
               label = "Sort: ${sort.label}",
               selected = filter.sortOption == sort,
