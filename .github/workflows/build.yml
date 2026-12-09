@@ -36,8 +36,16 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          # ubuntu-latest-এ Android SDK আগে থেকেই আছে; শুধু license accept করলেই হবে
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          ls "$SDK" || true
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses > /dev/null || true
+          ls -la "$SDK/licenses"
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
