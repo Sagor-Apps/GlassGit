@@ -85,14 +85,6 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      - name: Upload R8 mapping (optional)
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: GlassGit-mapping
-          path: app/build/outputs/mapping/release/
-          if-no-files-found: ignore
-
       - name: Upload build reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
