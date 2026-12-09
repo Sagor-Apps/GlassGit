@@ -39,3 +39,13 @@
 # Security Crypto / Tink
 -dontwarn com.google.crypto.tink.**
 -dontwarn javax.crypto.**
+
+# ---- R8 "Missing class" fixes (security-crypto/Tink, OkHttp TLS providers) ----
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.concurrent.**
+-dontwarn com.google.j2objc.annotations.**
+-dontwarn org.checkerframework.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
+-keep class com.google.crypto.tink.** { *; }
